@@ -3,9 +3,11 @@ import User from "@/lib/models/user";
 import { ConnectToDatabase } from "@/lib/database";
 import { hashPassword } from "@/lib/utility/hashPassword";
 import jwt from "jsonwebtoken";
-import { JWT_SECRET } from "@/config/env.config";
+import { JWT_SECRET, TOKEN_NAME } from "@/config/env.config";
+import { cookies } from "next/headers";
 
 export async function POST(req) {
+  const cookie = await cookies();
   try {
     const { name, email, username, password } = await req.json();
     await ConnectToDatabase();
@@ -64,15 +66,17 @@ export async function POST(req) {
         }
       );
     }
-
+    // adding the user to the db
     const user = await User.create({
       name,
       email,
       username,
       password: await hashPassword(password),
     });
-
+    // generating the token for the user
     const token = jwt.sign({ id: user._id }, JWT_SECRET, { expiresIn: "1d" });
+
+    cookie.set(TOKEN_NAME, token);
 
     return new NextResponse(
       JSON.stringify({
