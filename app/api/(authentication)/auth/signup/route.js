@@ -6,9 +6,33 @@ export async function POST(req) {
   try {
     const { name, email, username, password } = await req.json();
     await ConnectToDatabase();
-
+    // checking if the email exist in our db
     const existingUser = await User.findOne({ email });
-
+    if (existingUser) {
+      return new NextResponse(
+        JSON.stringify({ error: "User already exists" }),
+        {
+          status: 401,
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+    }
+    // check if the username already exist in the database
+    const existingUserName = await User.findOne({ username });
+    if (existingUserName) {
+      return new NextResponse(
+        JSON.stringify({ error: "Username already exists" }),
+        {
+          status: 401,
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+    }
+    // error handling for the name passed
     if (!name || name.length < 5) {
       return new NextResponse(
         JSON.stringify({ error: "Name is required or less than 5 characters" }),
@@ -18,14 +42,14 @@ export async function POST(req) {
         }
       );
     }
-
+    // error handling for the email address passed
     if (!email || !email.includes("@") || email.length < 5) {
       return new NextResponse(JSON.stringify({ error: "Email is required" }), {
         status: 400,
         headers: { "content-type": "application/json" },
       });
     }
-
+    // error handling for the username passed
     if (!username || username.length < 5) {
       return new NextResponse(
         JSON.stringify({
