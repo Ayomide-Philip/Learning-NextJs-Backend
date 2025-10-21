@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import User from "@/lib/models/user";
 import { ConnectToDatabase } from "@/lib/database";
+import { hashPassword } from "@/lib/utility/hashPassword";
 
 export async function POST(req) {
   try {
@@ -61,6 +62,20 @@ export async function POST(req) {
         }
       );
     }
+
+    const user = await User.create({
+      name,
+      email,
+      username,
+      password: await hashPassword(password),
+    });
+
+    return new NextResponse(JSON.stringify(user), {
+      status: 200,
+      headers: {
+        "content-type": "application/json",
+      },
+    });
   } catch (err) {
     console.log(err);
   }
