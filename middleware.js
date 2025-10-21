@@ -2,21 +2,24 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { JWT_SECRET, TOKEN_NAME } from "./config/env.config";
 import { jwtVerify } from "jose";
+import { ConnectToDatabase } from "@/lib/database";
 import User from "@/lib/models/user";
-import { ConnectToDatabase } from "./lib/database";
 
 export const config = {
   matcher: ["/api/:path*"],
 };
 
-export default async function middleware(req) {
+export const runtime = "nodejs";
+
+export async function middleware(req) {
+  await ConnectToDatabase();
   try {
     if (req.url.includes("/api/auth")) {
       return NextResponse.next();
     }
-    
+
     const cookie = await cookies();
-    const token = cookie.get(TOKEN_NAME).value;
+    const token = cookie.get(TOKEN_NAME)?.value;
 
     if (!token) {
       return new NextResponse(
@@ -31,12 +34,24 @@ export default async function middleware(req) {
     const {
       payload: { id },
     } = await jwtVerify(token, new TextEncoder().encode(JWT_SECRET));
-    console.log(id);
 
-  
+    const user = await User.findById(id).select("_id");
 
-    return NextResponse.next();
+    if (!user) {
+      return new NextResponse(JSON.stringify({ error: "User Unauthorized" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    const response = NextResponse.next();
+    response.headers.set("id", user._id.toString());
+    return response;
   } catch (err) {
     console.log(err);
+    return new NextResponse(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+    })
   }
 }
