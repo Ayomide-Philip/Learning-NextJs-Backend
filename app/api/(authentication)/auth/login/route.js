@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import User from "@/lib/models/user";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import { JWT_SECRET, TOKEN_NAME } from "@/config/env.config";
+import { JWT_EXPIRES_IN, JWT_SECRET, TOKEN_NAME } from "@/config/env.config";
 import { cookies } from "next/headers";
 export async function POST(req) {
   try {
@@ -32,7 +32,7 @@ export async function POST(req) {
     }
 
     const token = jwt.sign({ id: user._id }, JWT_SECRET, {
-      expiresIn: "1m",
+      expiresIn: JWT_EXPIRES_IN,
     });
 
     const cookie = await cookies();

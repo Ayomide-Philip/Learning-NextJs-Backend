@@ -31,13 +31,11 @@ export async function middleware(req) {
       );
     }
 
-    const verifytoken = await jwtVerify(
-      token,
-      new TextEncoder().encode(JWT_SECRET)
-    );
-    console.log(verifytoken);
+    const {
+      payload: { id },
+    } = await jwtVerify(token, new TextEncoder().encode(JWT_SECRET));
 
-    const user = await User.findById(verifytoken?.payload?.id).select("_id");
+    const user = await User.findById(id).select("_id");
 
     if (!user) {
       return new NextResponse(JSON.stringify({ error: "User Unauthorized" }), {

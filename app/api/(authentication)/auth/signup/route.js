@@ -3,7 +3,7 @@ import User from "@/lib/models/user";
 import { ConnectToDatabase } from "@/lib/database";
 import { hashPassword } from "@/lib/utility/hashPassword";
 import jwt from "jsonwebtoken";
-import { JWT_SECRET, TOKEN_NAME } from "@/config/env.config";
+import { JWT_EXPIRES_IN, JWT_SECRET, TOKEN_NAME } from "@/config/env.config";
 import { cookies } from "next/headers";
 
 export async function POST(req) {
@@ -74,7 +74,9 @@ export async function POST(req) {
       password: await hashPassword(password),
     });
     // generating the token for the user
-    const token = jwt.sign({ id: user._id }, JWT_SECRET, { expiresIn: "1d" });
+    const token = jwt.sign({ id: user._id }, JWT_SECRET, {
+      expiresIn: JWT_EXPIRES_IN,
+    });
 
     cookie.set(TOKEN_NAME, token);
 
