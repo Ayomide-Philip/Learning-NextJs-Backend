@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import User from "@/lib/models/user";
 import { ConnectToDatabase } from "@/lib/database";
 import { hashPassword } from "@/lib/utility/hashPassword";
+import jwt from "jsonwebtoken";
+import { JWT_SECRET } from "@/config/env.config";
 
 export async function POST(req) {
   try {
@@ -70,12 +72,22 @@ export async function POST(req) {
       password: await hashPassword(password),
     });
 
-    return new NextResponse(JSON.stringify(user), {
-      status: 200,
-      headers: {
-        "content-type": "application/json",
-      },
-    });
+    const token = jwt.sign({ id: user._id }, JWT_SECRET, { expiresIn: "1d" });
+
+    return new NextResponse(
+      JSON.stringify({
+        token,
+        user: {
+          id: user._id,
+        },
+      }),
+      {
+        status: 200,
+        headers: {
+          "content-type": "application/json",
+        },
+      }
+    );
   } catch (err) {
     console.log(err);
   }
