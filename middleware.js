@@ -31,11 +31,13 @@ export async function middleware(req) {
       );
     }
 
-    const {
-      payload: { id },
-    } = await jwtVerify(token, new TextEncoder().encode(JWT_SECRET));
+    const verifytoken = await jwtVerify(
+      token,
+      new TextEncoder().encode(JWT_SECRET)
+    );
+    console.log(verifytoken);
 
-    const user = await User.findById(id).select("_id");
+    const user = await User.findById(verifytoken?.payload?.id).select("_id");
 
     if (!user) {
       return new NextResponse(JSON.stringify({ error: "User Unauthorized" }), {
@@ -48,10 +50,15 @@ export async function middleware(req) {
     response.headers.set("id", user._id.toString());
     return response;
   } catch (err) {
-    console.log(err);
-    return new NextResponse(JSON.stringify({ error: "Unauthorized" }), {
+    if (err.code === "ERR_JWT_EXPIRED") {
+      return new NextResponse(JSON.stringify({ error: "Session Expired" }), {
         status: 401,
         headers: { "Content-Type": "application/json" },
-    })
+      });
+    }
+    return new NextResponse(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401,
+      headers: { "Content-Type": "application/json" },
+    });
   }
 }
