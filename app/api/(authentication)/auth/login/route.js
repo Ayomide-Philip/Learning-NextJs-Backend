@@ -54,7 +54,7 @@ export async function POST(req) {
     );
   } catch (err) {
     console.log(err);
-    return new NextResponse(JSON.stringify({ error: "Something went wrong" }), {
+    return new NextResponse(JSON.stringify({ error: "An error occurred while logging you in" }), {
       status: 400,
       headers: {
         "content-type": "application/json",

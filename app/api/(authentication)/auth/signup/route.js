@@ -96,5 +96,11 @@ export async function POST(req) {
     );
   } catch (err) {
     console.log(err);
+    return new NextResponse(JSON.stringify({error:"An error occurred when signing you up"}), {
+        status: 400,
+        headers: {
+            "content-type": "application/json",
+        }
+    })
   }
 }
