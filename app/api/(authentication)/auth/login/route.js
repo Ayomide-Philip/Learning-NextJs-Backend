@@ -15,7 +15,7 @@ export async function POST(req) {
         {
           status: 400,
           headers: {
-            "content-type": "application/json",
+            "Content-Type": "application/json",
           },
         }
       );
@@ -26,7 +26,7 @@ export async function POST(req) {
       return new NextResponse(JSON.stringify({ error: "Incorrect password" }), {
         status: 400,
         headers: {
-          "content-type": "application/json",
+          "Content-Type": "application/json",
         },
       });
     }
@@ -48,7 +48,7 @@ export async function POST(req) {
       {
         status: 200,
         headers: {
-          "content-type": "application/json",
+          "Content-Type": "application/json",
         },
       }
     );
@@ -57,7 +57,7 @@ export async function POST(req) {
     return new NextResponse(JSON.stringify({ error: "An error occurred while logging you in" }), {
       status: 400,
       headers: {
-        "content-type": "application/json",
+       "Content-Type": "application/json",
       },
     });
   }
