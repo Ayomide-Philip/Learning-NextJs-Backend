@@ -23,6 +23,7 @@ export async function GET() {
 export async function POST(request) {
   try {
     const { title, content, image } = await request.json();
+
     if (!title || title.length < 5) {
       return new NextResponse(
         JSON.stringify({ error: "Missing title or less than 5 characters" }),
@@ -66,5 +67,12 @@ export async function POST(request) {
     });
   } catch (err) {
     console.log(err);
+    return new NextResponse(
+      JSON.stringify({ error: "An error occurred while creating blog" }),
+      {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      }
+    );
   }
 }
